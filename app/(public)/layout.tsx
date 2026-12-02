@@ -2,6 +2,7 @@ import { ContentProvider } from "@/components/public/ContentProvider";
 import { EditModeProvider } from "@/components/public/EditMode";
 import { LightboxProvider } from "@/components/public/Lightbox";
 import { Orbs } from "@/components/public/Orbs";
+import { PageViewTracker } from "@/components/public/PageViewTracker";
 import { SiteFooter } from "@/components/public/SiteFooter";
 import { SiteHeader } from "@/components/public/SiteHeader";
 
@@ -20,6 +21,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
           {children}
         </main>
         <SiteFooter />
+        <PageViewTracker />
       </div>
       </LightboxProvider>
       </EditModeProvider>

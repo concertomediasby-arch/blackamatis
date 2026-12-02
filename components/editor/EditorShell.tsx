@@ -16,6 +16,7 @@ const NAV = [
   { href: "/editor/photos", label: "Photo Log" },
   { href: "/editor/bonus", label: "Bonus Requests" },
   { href: "/editor/news", label: "News" },
+  { href: "/editor/traffic", label: "Traffic" },
 ];
 
 /** Friendly names for the stale-content warning. */
