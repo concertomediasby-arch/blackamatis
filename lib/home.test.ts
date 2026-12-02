@@ -34,7 +34,14 @@ describe("heroText", () => {
       intro: "Two years.",
       cta: "Look inside",
       showStrip: false,
+      champion: false,
     });
+  });
+
+  it("turns winner styling on only when asked", () => {
+    expect(normalizeHome({}).champion).toBe(false);
+    expect(normalizeHome({ champion: "yes" }).champion).toBe(false);
+    expect(heroText({ champion: true }, "Expert").champion).toBe(true);
   });
 
   it("caps text lengths", () => {
