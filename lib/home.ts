@@ -15,6 +15,10 @@ export type HomeSettings = {
   /** "Built by" card on the home page: one line about the workshop and its logo (name = installer). */
   workshop_line: string;
   workshop_logo: string | null;
+  /** Highlight video (16:9) right under the hero: an uploaded file, played muted on a loop; null = no section. */
+  highlight_video: string | null;
+  /** Optional heading over the highlight video. */
+  highlight_title: string;
   /** Winner styling: the line above the headline becomes a gold badge with a trophy and the headline's last line turns gold. */
   champion: boolean;
 };
@@ -33,6 +37,7 @@ export const HOME_LIMITS = {
   cta: 30,
   label: 48,
   workshop_line: 160,
+  highlight_title: 60,
 } as const;
 
 const str = (v: unknown, max: number) =>
@@ -54,6 +59,11 @@ export function normalizeHome(v: unknown): HomeSettings {
         ? o.workshop_logo
         : null,
     champion: o.champion === true,
+    highlight_video:
+      typeof o.highlight_video === "string" && o.highlight_video
+        ? o.highlight_video
+        : null,
+    highlight_title: str(o.highlight_title, HOME_LIMITS.highlight_title),
   };
 }
 

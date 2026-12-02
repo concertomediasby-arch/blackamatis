@@ -13,6 +13,7 @@ import {
 import { useEditor } from "@/components/editor/EditorProvider";
 import { UploadZone } from "@/components/editor/UploadZone";
 import {
+  HighlightVideoEditor,
   HomeHeroEditor,
   WorkshopCardEditor,
 } from "@/components/editor/sections/HomeHeroEditor";
@@ -291,6 +292,7 @@ export default function VehiclePage() {
       </Card>
 
       <HomeHeroEditor />
+      <HighlightVideoEditor />
 
       <PageLayoutsEditor />
 

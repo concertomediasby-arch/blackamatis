@@ -15,7 +15,8 @@ import { storageUrl } from "@/lib/supabase/env";
 import { instagramHref } from "@/lib/format";
 import { EditPencil } from "@/components/public/EditMode";
 import { PartnerLogo } from "@/components/public/PartnerLogo";
-import { categoryLabel, heroText } from "@/lib/home";
+import { categoryLabel, heroText, normalizeHome } from "@/lib/home";
+import { HighlightVideo } from "@/components/public/HighlightVideo";
 import {
   StatementSection,
   WorkshopCard,
@@ -82,6 +83,8 @@ export function HomeView() {
   const v = c.vehicle;
 
   const hero = heroText(v.home, CLASS_INFO[v.class].name);
+  const homeSettings = normalizeHome(v.home);
+  const highlight = storageUrl(homeSettings.highlight_video);
   const data = [
     { k: "Car", v: v.model },
     { k: "Year / generation", v: v.year },
@@ -109,6 +112,10 @@ export function HomeView() {
         headline={homeLayoutOf(v)}
         judgeThumbUrl={storageUrl(v.system_diagram_path)}
       />
+
+      {highlight && (
+        <HighlightVideo url={highlight} title={homeSettings.highlight_title.trim()} />
+      )}
 
       <section
         id="start"
