@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isTracked, isVisitorId, niceAxis, parseTrafficStats, trackPath } from "./traffic";
+import { isTracked, isVisitorId, niceAxis, parseTrafficStats, trackPath, trafficCsv, trafficCsvName } from "./traffic";
 
 describe("trackPath / isTracked", () => {
   it("normalises paths", () => {
@@ -55,5 +55,19 @@ describe("niceAxis", () => {
     expect(niceAxis(3).top).toBeGreaterThanOrEqual(3);
     expect(niceAxis(37)).toEqual({ top: 40, ticks: [0, 10, 20, 30, 40] });
     expect(niceAxis(120).ticks.at(-1)).toBe(150);
+  });
+});
+
+describe("trafficCsv", () => {
+  it("writes one row per day under a header", () => {
+    const s = parseTrafficStats({
+      today: "2026-12-02",
+      days: [
+        { day: "2026-12-02", visitors: 2, views: 3 },
+        { day: "2026-12-01", visitors: 0, views: 0 },
+      ],
+    })!;
+    expect(trafficCsv(s)).toBe("﻿Date,Visitors,Page views\r\n2026-12-01,0,0\r\n2026-12-02,2,3\r\n");
+    expect(trafficCsvName(s)).toBe("black-amethyst-traffic-2026-12-01-to-2026-12-02.csv");
   });
 });

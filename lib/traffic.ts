@@ -56,3 +56,11 @@ export function niceAxis(max: number): { top: number; ticks: number[] } {
   for (let v = 0; v <= top + 1e-9; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
   return { top, ticks };
 }
+
+/** Daily numbers as CSV (oldest day first), with a BOM so Excel reads it as UTF-8. */
+export function trafficCsv(stats: TrafficStats): string {
+  const rows = [["Date", "Visitors", "Page views"], ...stats.days.map((d) => [d.day, String(d.visitors), String(d.views)])];
+  return "﻿" + rows.map((r) => r.join(",")).join("\r\n") + "\r\n";
+}
+
+export const trafficCsvName = (stats: TrafficStats) => `black-amethyst-traffic-${stats.days[0]?.day ?? stats.today}-to-${stats.today}.csv`;

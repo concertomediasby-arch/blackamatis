@@ -5,7 +5,7 @@ import { Card, PageTitle, btn } from "@/components/editor/Field";
 import { useEditor } from "@/components/editor/EditorProvider";
 import { TrafficChart, dayLabel } from "@/components/editor/TrafficChart";
 import { createClient } from "@/lib/supabase/client";
-import { parseTrafficStats, type TrafficCount, type TrafficStats } from "@/lib/traffic";
+import { parseTrafficStats, trafficCsv, trafficCsvName, type TrafficCount, type TrafficStats } from "@/lib/traffic";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -46,6 +46,18 @@ export default function TrafficPage() {
 
   const total = stats?.days.reduce((a, d) => a + d.views, 0) ?? 0;
 
+  const download = () => {
+    if (!stats) return;
+    const url = URL.createObjectURL(new Blob([trafficCsv(stats)], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = trafficCsvName(stats);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   return (
     <div className="flex flex-col gap-6">
       <PageTitle title="Traffic">
@@ -84,9 +96,14 @@ export default function TrafficPage() {
           <Card
             title="Last 30 days"
             actions={
-              <button type="button" className={btn.secondary} onClick={load} disabled={state === "loading"}>
-                {state === "loading" ? "Loading…" : "Refresh"}
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={btn.secondary} onClick={download} disabled={!stats}>
+                  Download CSV
+                </button>
+                <button type="button" className={btn.secondary} onClick={load} disabled={state === "loading"}>
+                  {state === "loading" ? "Loading…" : "Refresh"}
+                </button>
+              </div>
             }
           >
             {stats ? (
