@@ -113,6 +113,45 @@ export function HomeHeroEditor() {
   );
 }
 
+/** Editor › Vehicle & Story › Highlight video: a 16:9 video right under the hero, played muted on a loop. */
+export function HighlightVideoEditor() {
+  const { content, update } = useEditor();
+  const h = normalizeHome(content.vehicle.home);
+  const set = (p: Partial<HomeSettings>) =>
+    update((c) => ({
+      ...c,
+      vehicle: {
+        ...c.vehicle,
+        home: { ...normalizeHome(c.vehicle.home), ...p },
+      },
+    }));
+  return (
+    <Card title="Highlight video" id="highlight-video">
+      <p className="m-0 text-sm text-[#4a4852]">
+        A 16:9 video right under the first screen of the home page. It plays by
+        itself without sound, on a loop, while it is on screen. No video = no
+        section.
+      </p>
+      <UploadZone
+        label="Video (16:9, MP4)"
+        kind="video"
+        folder="home"
+        value={h.highlight_video}
+        onChange={(p) => set({ highlight_video: p })}
+        hint="MP4, MOV or WebM, 16:9, max 50 MB. A short clip (15–60 s) loads fastest on phones."
+      />
+      <TextField
+        label="Heading over the video (optional)"
+        value={h.highlight_title}
+        maxLength={HOME_LIMITS.highlight_title}
+        placeholder="e.g. Asia's Expert Unlimited champion"
+        onChange={(e) => set({ highlight_title: e.target.value })}
+        hint={h.highlight_title ? `${HOME_LIMITS.highlight_title - h.highlight_title.length} characters left` : "Empty = the video shows without a heading."}
+      />
+    </Card>
+  );
+}
+
 /** Editor › Vehicle & Story › Workshop card: the "Built by" card on the home page. Name = installer, link = Instagram (Team & links). */
 export function WorkshopCardEditor() {
   const { content, update } = useEditor();

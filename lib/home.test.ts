@@ -38,6 +38,14 @@ describe("heroText", () => {
     });
   });
 
+  it("keeps the highlight video and its heading", () => {
+    expect(normalizeHome({}).highlight_video).toBeNull();
+    expect(normalizeHome({ highlight_video: "" }).highlight_video).toBeNull();
+    const h = normalizeHome({ highlight_video: "home/a.mp4", highlight_title: "x".repeat(80) });
+    expect(h.highlight_video).toBe("home/a.mp4");
+    expect(h.highlight_title).toHaveLength(60);
+  });
+
   it("turns winner styling on only when asked", () => {
     expect(normalizeHome({}).champion).toBe(false);
     expect(normalizeHome({ champion: "yes" }).champion).toBe(false);
