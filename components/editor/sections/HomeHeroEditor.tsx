@@ -92,6 +92,11 @@ export function HomeHeroEditor() {
         }
       />
       <Checkbox
+        label="Winner styling: the line above the headline becomes a gold badge with a trophy, and the headline's last line turns gold"
+        checked={h.champion}
+        onChange={(e) => set({ champion: e.target.checked })}
+      />
+      <Checkbox
         label="Show the vehicle data strip (car, year, category, owner, installer) under the ways in"
         checked={h.show_strip}
         onChange={(e) => set({ show_strip: e.target.checked })}

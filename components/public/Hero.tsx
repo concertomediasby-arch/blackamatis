@@ -68,6 +68,8 @@ type Props = {
     intro: string;
     cta: string;
     showStrip: boolean;
+    /** Winner styling (gold badge + gold last line). */
+    champion?: boolean;
   };
   /** Cut-out car photos: the main one first, then the extra hero photos. */
   carPhotoUrls: string[];
@@ -348,12 +350,50 @@ export function HeroHeadline({
   const f = FACES.dark;
   return (
     <div className="flex flex-col" style={{ gap: `${headline.spacing}px` }}>
-      <span
-        className="font-mono text-[12px] uppercase tracking-[0.16em]"
-        style={{ color: f.accent }}
-      >
-        {text.eyebrow}
-      </span>
+      {text.champion ? (
+        <span
+          className="inline-flex max-w-full items-center gap-3 self-start rounded-2xl py-2.5 pl-3.5 pr-5 shadow-[0_0_0_1px_rgba(229,169,10,0.35),0_10px_30px_rgba(229,169,10,0.28)]"
+          style={{ background: f.accent, color: "#000231" }}
+        >
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="flex-none"
+          >
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+            <path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.9M17 6h2.5a2.5 2.5 0 0 1-2.6 3.9" />
+          </svg>
+          {/* "Event · Result" reads as two lines: the event small, the result bold. */}
+          <span className="flex min-w-0 flex-col font-mono uppercase">
+            {text.eyebrow.split(" · ").length > 1 ? (
+              <>
+                <span className="text-[11px] tracking-[0.14em] opacity-80">
+                  {text.eyebrow.split(" · ")[0]}
+                </span>
+                <span className="text-[13px] font-medium tracking-[0.1em]">
+                  {text.eyebrow.split(" · ").slice(1).join(" · ")}
+                </span>
+              </>
+            ) : (
+              <span className="text-[12px] tracking-[0.14em]">{text.eyebrow}</span>
+            )}
+          </span>
+        </span>
+      ) : (
+        <span
+          className="font-mono text-[12px] uppercase tracking-[0.16em]"
+          style={{ color: f.accent }}
+        >
+          {text.eyebrow}
+        </span>
+      )}
       <h1
         className="display m-0 font-black"
         style={headlineCss(
@@ -364,7 +404,15 @@ export function HeroHeadline({
         )}
       >
         {text.titleLines.map((line, i) => (
-          <span key={i} className="block">
+          <span
+            key={i}
+            className="block"
+            style={
+              text.champion && i === text.titleLines.length - 1 && i > 0
+                ? { color: f.accent }
+                : undefined
+            }
+          >
             {line}
           </span>
         ))}

@@ -15,6 +15,8 @@ export type HomeSettings = {
   /** "Built by" card on the home page: one line about the workshop and its logo (name = installer). */
   workshop_line: string;
   workshop_logo: string | null;
+  /** Winner styling: the line above the headline becomes a gold badge with a trophy and the headline's last line turns gold. */
+  champion: boolean;
 };
 
 export const HOME_DEFAULTS = {
@@ -51,6 +53,7 @@ export function normalizeHome(v: unknown): HomeSettings {
       typeof o.workshop_logo === "string" && o.workshop_logo
         ? o.workshop_logo
         : null,
+    champion: o.champion === true,
   };
 }
 
@@ -67,6 +70,7 @@ export function heroText(v: unknown, className: string) {
     intro: h.intro.trim() || HOME_DEFAULTS.intro,
     cta: h.cta.trim() || HOME_DEFAULTS.cta,
     showStrip: h.show_strip,
+    champion: h.champion,
   };
 }
 
