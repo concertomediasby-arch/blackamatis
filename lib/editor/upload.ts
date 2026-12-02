@@ -2,6 +2,7 @@
 
 import { createClient } from "../supabase/client";
 import { isSupabaseConfigured, STORAGE_BUCKETS } from "../supabase/env";
+import { HEVC_MESSAGE, videoCodecOf } from "../video-codec";
 
 const MAX_PX = 2400;
 const PREVIEW_MAX_PX = 1200;
@@ -41,6 +42,7 @@ export async function uploadFile(file: File, kind: "photo" | "pdf" | "video", fo
     if (!file.type.startsWith("video/")) throw new Error("Choose a video file (MP4, MOV or WebM)");
     if (file.size > MAX_VIDEO_MB * 1024 * 1024)
       throw new Error(`This video is ${Math.round(file.size / 1024 / 1024)} MB; the limit is ${MAX_VIDEO_MB} MB. Shorten it, or upload it to YouTube and paste the link.`);
+    if ((await videoCodecOf(file)) === "hevc") throw new Error(HEVC_MESSAGE);
   }
 
   if (!isSupabaseConfigured) {
