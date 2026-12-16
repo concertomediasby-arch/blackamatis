@@ -57,10 +57,22 @@ export function niceAxis(max: number): { top: number; ticks: number[] } {
   return { top, ticks };
 }
 
-/** Daily numbers as CSV (oldest day first), with a BOM so Excel reads it as UTF-8. */
-export function trafficCsv(stats: TrafficStats): string {
-  const rows = [["Date", "Visitors", "Page views"], ...stats.days.map((d) => [d.day, String(d.visitors), String(d.views)])];
-  return "﻿" + rows.map((r) => r.join(",")).join("\r\n") + "\r\n";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const parts = (day: string) => {
+  const [y, m, d] = day.split("-").map(Number);
+  return { y, m: MONTHS[m - 1] ?? "", d };
+};
+
+/** "19 Nov – 18 Dec 2026", "1 – 30 Dec 2026" or "20 Dec 2026 – 18 Jan 2027" for the days in the stats. */
+export function trafficRangeLabel(stats: TrafficStats): string {
+  const a = parts(stats.days[0]?.day ?? stats.today);
+  const b = parts(stats.days[stats.days.length - 1]?.day ?? stats.today);
+  if (a.y !== b.y) return `${a.d} ${a.m} ${a.y} – ${b.d} ${b.m} ${b.y}`;
+  if (a.m !== b.m) return `${a.d} ${a.m} – ${b.d} ${b.m} ${b.y}`;
+  if (a.d !== b.d) return `${a.d} – ${b.d} ${b.m} ${b.y}`;
+  return `${b.d} ${b.m} ${b.y}`;
 }
 
-export const trafficCsvName = (stats: TrafficStats) => `black-amethyst-traffic-${stats.days[0]?.day ?? stats.today}-to-${stats.today}.csv`;
+/** File name of the share image. */
+export const trafficImageName = (stats: TrafficStats) =>
+  `black-amethyst-traffic-${stats.days[0]?.day ?? stats.today}-to-${stats.today}.png`;

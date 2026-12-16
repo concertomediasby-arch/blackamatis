@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isTracked, isVisitorId, niceAxis, parseTrafficStats, trackPath, trafficCsv, trafficCsvName } from "./traffic";
+import { isTracked, isVisitorId, niceAxis, parseTrafficStats, trackPath, trafficImageName, trafficRangeLabel } from "./traffic";
 
 describe("trackPath / isTracked", () => {
   it("normalises paths", () => {
@@ -58,16 +58,16 @@ describe("niceAxis", () => {
   });
 });
 
-describe("trafficCsv", () => {
-  it("writes one row per day under a header", () => {
-    const s = parseTrafficStats({
-      today: "2026-12-02",
-      days: [
-        { day: "2026-12-02", visitors: 2, views: 3 },
-        { day: "2026-12-01", visitors: 0, views: 0 },
-      ],
-    })!;
-    expect(trafficCsv(s)).toBe("﻿Date,Visitors,Page views\r\n2026-12-01,0,0\r\n2026-12-02,2,3\r\n");
-    expect(trafficCsvName(s)).toBe("black-amethyst-traffic-2026-12-01-to-2026-12-02.csv");
+describe("share image helpers", () => {
+  const stats = (days: string[]) =>
+    parseTrafficStats({ today: days[days.length - 1], days: days.map((day) => ({ day, visitors: 1, views: 1 })) })!;
+  it("names the file after the first and last day", () => {
+    expect(trafficImageName(stats(["2026-12-01", "2026-12-02"]))).toBe("black-amethyst-traffic-2026-12-01-to-2026-12-02.png");
+  });
+  it("writes the date range without repeating month or year", () => {
+    expect(trafficRangeLabel(stats(["2026-11-19", "2026-12-18"]))).toBe("19 Nov – 18 Dec 2026");
+    expect(trafficRangeLabel(stats(["2026-12-01", "2026-12-30"]))).toBe("1 – 30 Dec 2026");
+    expect(trafficRangeLabel(stats(["2026-12-20", "2027-01-18"]))).toBe("20 Dec 2026 – 18 Jan 2027");
+    expect(trafficRangeLabel(stats(["2026-12-02"]))).toBe("2 Dec 2026");
   });
 });
