@@ -5,7 +5,8 @@ import { Card, PageTitle, btn } from "@/components/editor/Field";
 import { useEditor } from "@/components/editor/EditorProvider";
 import { TrafficChart, dayLabel } from "@/components/editor/TrafficChart";
 import { createClient } from "@/lib/supabase/client";
-import { parseTrafficStats, trafficCsv, trafficCsvName, type TrafficCount, type TrafficStats } from "@/lib/traffic";
+import { trafficImage } from "@/components/editor/trafficImage";
+import { parseTrafficStats, trafficImageName, type TrafficCount, type TrafficStats } from "@/lib/traffic";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -46,16 +47,26 @@ export default function TrafficPage() {
 
   const total = stats?.days.reduce((a, d) => a + d.views, 0) ?? 0;
 
-  const download = () => {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const download = async () => {
     if (!stats) return;
-    const url = URL.createObjectURL(new Blob([trafficCsv(stats)], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = trafficCsvName(stats);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setSaving(true);
+    setSaveError("");
+    try {
+      const url = URL.createObjectURL(await trafficImage(stats));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = trafficImageName(stats);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : "The image could not be made.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -97,8 +108,8 @@ export default function TrafficPage() {
             title="Last 30 days"
             actions={
               <div className="flex flex-wrap gap-2">
-                <button type="button" className={btn.secondary} onClick={download} disabled={!stats}>
-                  Download CSV
+                <button type="button" className={btn.secondary} onClick={download} disabled={!stats || saving}>
+                  {saving ? "Making image…" : "Download image (PNG)"}
                 </button>
                 <button type="button" className={btn.secondary} onClick={load} disabled={state === "loading"}>
                   {state === "loading" ? "Loading…" : "Refresh"}
@@ -106,6 +117,11 @@ export default function TrafficPage() {
               </div>
             }
           >
+            {saveError && (
+              <p className="m-0 text-sm text-red-700" role="alert">
+                {saveError}
+              </p>
+            )}
             {stats ? (
               <>
                 <TrafficChart days={stats.days} />

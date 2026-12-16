@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 export function HighlightVideo({ url, title }: { url: string; title: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [reduce, setReduce] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -30,6 +31,9 @@ export function HighlightVideo({ url, title }: { url: string; title: string }) {
     io.observe(el);
     return () => io.disconnect();
   }, [url]);
+
+  // A file the browser cannot play (e.g. HEVC on Chrome for Windows) would be a black box: leave the section out.
+  if (failed) return null;
 
   return (
     <section
@@ -53,6 +57,7 @@ export function HighlightVideo({ url, title }: { url: string; title: string }) {
           loop
           playsInline
           preload="metadata"
+          onError={() => setFailed(true)}
           controls={reduce}
           aria-label={title || "Black Amethyst highlight video"}
         />
